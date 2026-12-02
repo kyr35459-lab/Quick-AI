@@ -1,0 +1,12 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quick AI</title><link rel="stylesheet" href="/static/style.css"></head><body><nav><b><a href="/" style="text-decoration:none">⚡ Quick AI</a></b><span><a href="/app">Chat</a> · <a href="/pricing">Paket</a> · <a href="/student">Pelajar</a> · <a href="/request">Request</a> · <a href="/logout">Keluar</a></span></nav><div id="app"><div class="tabs"><button class="btn g" onclick="setMode('chat')">💬 Chat</button><button class="btn g" onclick="setMode('code')">💻 Coding</button><button class="btn g" onclick="setMode('belajar')">🎓 Belajar</button><button class="btn g" onclick="nw()">+ Baru</button><button class="btn g sw" id="swb" style="display:none" onclick="sw()">👁 Preview</button><span>Paket: <b>{{P.name}}</b></span></div>
+<div class="split"><div id="L"><div id="msgs"></div><div id="bar"><textarea id="t" placeholder="Tulis pesan..."></textarea><button class="btn" onclick="go()">Kirim</button></div></div>
+<div id="R"><iframe id="pv" sandbox="allow-scripts"></iframe></div></div></div>
+<script>const C="{{csrf()}}";let mode="chat",cid=null,pvOn=false;const mob=()=>innerWidth<=700;
+function setMode(m){mode=m;nw();R.style.display="none";L.style.display="flex";swb.style.display=m=="code"?"inline-block":"none";if(m=="code"&&!mob())R.style.display="flex"}
+function sw(){pvOn=!pvOn;R.style.display=pvOn?"flex":"none";L.style.display=pvOn?"none":"flex";swb.textContent=pvOn?"💬 Chat":"👁 Preview"}
+function nw(){cid=null;msgs.innerHTML="";pv.srcdoc=""}
+function add(r,c){const d=document.createElement("div");d.className="m "+r;d.textContent=c;msgs.appendChild(d);msgs.scrollTop=1e9;
+ if(r=="assistant"&&mode=="code"){const m=c.match(/```html\n([\s\S]*?)```/);if(m)pv.srcdoc=m[1]}}
+async function go(){const x=t.value.trim();if(!x)return;t.value="";add("user",x);const f=new FormData();f.append("text",x);f.append("mode",mode);if(cid)f.append("chat_id",cid);
+ const r=await fetch("/api/send",{method:"POST",body:f,headers:{"X-CSRF":C}});const j=await r.json();if(!r.ok){add("assistant","⚠️ "+j.error);return}cid=j.chat_id;add("assistant",j.answer)}
+</script><a class="wa" href="https://wa.me/{{OWNER}}" target="_blank">WhatsApp Owner</a></body></html>

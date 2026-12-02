@@ -1,0 +1,6 @@
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Quick AI</title><link rel="stylesheet" href="/static/style.css"></head><body><div class="wrap" style="max-width:420px"><h2>Masuk Quick AI</h2><div class="card"><a class="btn" style="width:100%;text-align:center" href="/auth/google">Masuk dengan Google</a></div>
+<div class="card"><h3>Masuk dengan WhatsApp</h3><input id="ph" placeholder="08xxxxxxxxxx" inputmode="tel"><button class="btn" onclick="s()">Kirim OTP</button>
+<div id="o" style="display:none"><input id="cd" placeholder="Kode OTP 6 digit" inputmode="numeric"><button class="btn" onclick="v()">Verifikasi</button></div><p id="e" style="color:#f87"></p></div></div>
+<script>const C="{{csrf()}}";async function p(u,d){const f=new FormData();for(const k in d)f.append(k,d[k]);const r=await fetch(u,{method:"POST",body:f,headers:{"X-CSRF":C}});return [r.ok,await r.json()]}
+async function s(){const[o,j]=await p("/auth/wa/send",{phone:ph.value});e.textContent=o?"OTP dikirim ke WhatsApp":j.error;if(o)document.getElementById("o").style.display="block"}
+async function v(){const[o,j]=await p("/auth/wa/verify",{phone:ph.value,code:cd.value});if(o)location="/app";else e.textContent=j.error}</script></body></html>
